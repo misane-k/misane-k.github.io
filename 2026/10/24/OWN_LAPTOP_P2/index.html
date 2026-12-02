@@ -14,7 +14,7 @@
 <meta property="og:description" content="上一部分讲述了，我通过逆向得到豆小谷F11外设的线序。我可以复用成熟的商业设计，之后有必要再重新设计外壳，升级屏幕、电池等。接下来我可以专注于主板的设计，我需要选择合适的器件，来驱动这些外设。">
 <meta property="og:locale" content="en_US">
 <meta property="article:published_time" content="2026-10-24T06:12:05.942Z">
-<meta property="article:modified_time" content="2026-11-13T12:33:33.478Z">
+<meta property="article:modified_time" content="2026-12-02T04:13:13.381Z">
 <meta property="article:author" content="misane">
 <meta name="twitter:card" content="summary">
   
@@ -80,7 +80,7 @@
     <a href="/2026/10/24/OWN_LAPTOP_P2/" class="article-date">
   <time class="dt-published" datetime="2026-10-24T06:12:05.942Z" itemprop="datePublished">创建于2026-10-24</time>
   
-    <span>, 更新于<time datetime="2026-11-13T12:33:33.478Z" itemprop="dateModified">2026-11-13</time></span>
+    <span>, 更新于<time datetime="2026-12-02T04:13:13.381Z" itemprop="dateModified">2026-12-02</time></span>
   
 </a>
     
@@ -146,8 +146,8 @@
 <li>M.2，核心模提供的PCIe足够，也可以考虑加PCIe Switch</li>
 </ul>
 <p>但是也有不好实现的内容：<br>K3虽然支持输出两路DP，但是核心板只引出一路，而且K3不支持DP MST。<br>jetson orin nano 只支持一路DP或HDMI输出，没有其他显示输出。<br>笔记本不支持投屏的话，做汇报都很困难。<br>我打算先预留排线，之后用FPGA（例如XC7A50T-CSG325）实现简易外置显卡。</p>
-<h2 id="简化电源树"><a href="#简化电源树" class="headerlink" title="简化电源树"></a>简化电源树</h2><p>我选择用RP2040管理上电时序，以及模拟USB复合设备，负责键盘、触摸板、电量计上报。<br>用之前画过的CH634X扩展出4个USB3，用FPC引到左侧。<br>如果显卡能输出一路DP就通过TypeC DP-Alt输出，否则直接通过HDMI输出。<br>因为<a target="_blank" rel="noopener" href="https://forum.spacemit.com/t/topic/1764">某些原因</a>，K3-CoM260核心板只支持高压输入，因此保留两种供电路径。</p>
-<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">锂电池 -  MAX17261 - DCDC(AO) - RP2040(EC)</span><br><span class="line">            |</span><br><span class="line">            ---- BQ25792 - Mux - TPS25751 - TypeC 快充</span><br><span class="line">                    |       |</span><br><span class="line">                    |       ---- （可选） PoE</span><br><span class="line">                    |</span><br><span class="line">                    ---- (1) 理想二极管 - 核心板</span><br><span class="line">                    |</span><br><span class="line">                    ---- SY8370TMC 5V - (2) 理想二极管 - 核心板</span><br><span class="line">                    |       |</span><br><span class="line">                    |       ---- (3) 其他外设</span><br><span class="line">                    |</span><br><span class="line">                    ---- (4) SY8370TMC 3.3V - M.2</span><br><span class="line">                    |       |</span><br><span class="line">                    |       ---- 其他外设</span><br><span class="line">                    |</span><br><span class="line">                    ---- (4) DCDC 1.8V - 其他外设</span><br></pre></td></tr></table></figure>
+<h2 id="简化电源树"><a href="#简化电源树" class="headerlink" title="简化电源树"></a>简化电源树</h2><p>我选择用RP2040模拟USB复合设备，负责键盘、触摸板、声卡管理等。<br>用ESP32C3管理上电时序，虽然可以用RP2040代劳，且ESP32C3有stripping引脚以及上电毛刺需要注意。<br>不过USB协议太复杂，我可能要更改许多次，而EC代码很少变更，拆开可以减少攻击面。<br>用之前画过的CH634X扩展出4个USB3，用FPC引到左侧。<br>为显卡预留一路DP和一路HDMI输入输出，通过TypeC DP-Alt和mini-HDMI引出。<br>因为<a target="_blank" rel="noopener" href="https://forum.spacemit.com/t/topic/1764">某些原因</a>，K3-CoM260核心板只支持高压输入，因此保留两种供电路径。<br><a target="_blank" rel="noopener" href="https://cdn-resource.spacemit.com/file/product/K3/k3_com260_hw/k3-com260_kit_v02_20260306.pdf">参考底板</a> <a target="_blank" rel="noopener" href="https://cdn-resource.spacemit.com/file/product/K3/k3_com260_hw/k3-com260_p1_lp5315b_32x2_v03_20260312.pdf">参考核心板</a></p>
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br></pre></td><td class="code"><pre><span class="line">锂电池 -  MAX17261 - DCDC(AO) - ESP32C3(EC)</span><br><span class="line">            |</span><br><span class="line">            ---- BQ25792 - Mux - TPS25751 - TypeC 快充</span><br><span class="line">                    |       |</span><br><span class="line">                    |       ---- （可选） PoE</span><br><span class="line">                    |</span><br><span class="line">                    ---- (1) 理想二极管 - 核心板</span><br><span class="line">                    |</span><br><span class="line">                    ---- SY8370TMC 5V - (2) 理想二极管 - 核心板</span><br><span class="line">                    |       |</span><br><span class="line">                    |       ---- (3) 其他外设</span><br><span class="line">                    |</span><br><span class="line">                    ---- (4) SY8370TMC 3.3V - M.2</span><br><span class="line">                    |       |</span><br><span class="line">                    |       ---- 其他外设</span><br><span class="line">                    |</span><br><span class="line">                    ---- (4) DCDC 1.8V - 其他外设</span><br></pre></td></tr></table></figure>
 <blockquote>
 <p>目前还在打板验证，有进展再更新</p>
 </blockquote>
@@ -155,7 +155,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="https://misane-k.github.io/2026/10/24/OWN_LAPTOP_P2/" data-id="cuidP3r60ZSmnV0rbMYvQcCkc" data-title="设计一台自己的笔记本（第二部分）：主板" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      <a data-url="https://misane-k.github.io/2026/10/24/OWN_LAPTOP_P2/" data-id="cuidRuQe0ADcdbQbpcYkCkkw5" data-title="设计一台自己的笔记本（第二部分）：主板" class="article-share-link"><span class="fa fa-share">Share</span></a>
       
       
       
@@ -164,6 +164,15 @@
   
     
 <nav id="article-nav">
+  
+    <a href="/2026/12/01/OWN_LAPTOP_P3/" id="article-nav-newer" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Newer</strong>
+      <div class="article-nav-title">
+        
+          设计一台自己的笔记本（第三部分）：显卡
+        
+      </div>
+    </a>
   
   
     <a href="/2026/08/31/OWN_LAPTOP_P1/" id="article-nav-older" class="article-nav-link-wrap">
@@ -193,7 +202,7 @@
   <div class="widget-wrap">
     <h3 class="widget-title">Archives</h3>
     <div class="widget">
-      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/10/">October 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/08/">August 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/05/">May 2026</a></li></ul>
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">December 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/10/">October 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/08/">August 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/05/">May 2026</a></li></ul>
     </div>
   </div>
 
@@ -204,6 +213,10 @@
     <h3 class="widget-title">Recent Posts</h3>
     <div class="widget">
       <ul>
+        
+          <li>
+            <a href="/2026/12/01/OWN_LAPTOP_P3/">设计一台自己的笔记本（第三部分）：显卡</a>
+          </li>
         
           <li>
             <a href="/2026/10/24/OWN_LAPTOP_P2/">设计一台自己的笔记本（第二部分）：主板</a>
@@ -219,10 +232,6 @@
         
           <li>
             <a href="/2026/05/16/NAC1080/">手机刷不开门禁？一怒之下我画了一张CPU卡</a>
-          </li>
-        
-          <li>
-            <a href="/2026/05/14/PROXY/">如何在阉割代理功能的平板上，无感绕过网络白名单</a>
           </li>
         
       </ul>

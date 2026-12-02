@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>设计一台自己的笔记本（第三部分）：显卡 | misane&#39;s blog</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="description" content="在上一部分中，我提到了核心板只有一路显示输出。不过一个笔记本想使用外置显示器，至少需要两路显示输出。因此，在这篇文章中，我会讨论如何额外扩展一路显示输出。不出意外，下一篇文章开始验证主板的功能，并且考虑核心板如何散热了。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="设计一台自己的笔记本（第三部分）：显卡">
+<meta property="og:url" content="https://misane-k.github.io/2026/12/01/OWN_LAPTOP_P3/index.html">
+<meta property="og:site_name" content="misane&#39;s blog">
+<meta property="og:description" content="在上一部分中，我提到了核心板只有一路显示输出。不过一个笔记本想使用外置显示器，至少需要两路显示输出。因此，在这篇文章中，我会讨论如何额外扩展一路显示输出。不出意外，下一篇文章开始验证主板的功能，并且考虑核心板如何散热了。">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-12-01T12:20:21.068Z">
+<meta property="article:modified_time" content="2026-12-02T03:58:17.716Z">
+<meta property="article:author" content="misane">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="misane's blog" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">misane&#39;s blog</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+          <a class="main-nav-link" href="/link">link</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS Feed"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="Search"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="Search"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="https://misane-k.github.io"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article id="post-OWN_LAPTOP_P3" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
+  <div class="article-meta">
+    <a href="/2026/12/01/OWN_LAPTOP_P3/" class="article-date">
+  <time class="dt-published" datetime="2026-12-01T12:20:21.068Z" itemprop="datePublished">创建于2026-12-01</time>
+  
+    <span>, 更新于<time datetime="2026-12-02T03:58:17.716Z" itemprop="dateModified">2026-12-02</time></span>
+  
+</a>
+    
+  </div>
+  <div class="article-inner">
+    
+    
+      <header class="article-header">
+        
+  
+    <h1 class="p-name article-title" itemprop="headline name">
+      设计一台自己的笔记本（第三部分）：显卡
+    </h1>
+  
+
+      </header>
+    
+    <div class="e-content article-entry" itemprop="articleBody">
+      
+        <p>在上一部分中，我提到了核心板只有一路显示输出。不过一个笔记本想使用外置显示器，至少需要两路显示输出。<br>因此，在这篇文章中，我会讨论如何额外扩展一路显示输出。<br>不出意外，下一篇文章开始验证主板的功能，并且考虑核心板如何散热了。</p>
+<span id="more"></span>
+
+<h2 id="方案比较"><a href="#方案比较" class="headerlink" title="方案比较"></a>方案比较</h2><p>首先，用双向模拟Mux可以实现两路输出，不过内置和外置屏幕只能同时选择一路。<br>同样的，有芯片可以将一路DP、复制成两路相同的DP。不过这样ppt演讲者视图就没法用了，更别说一边用EDA一边看文档的开发场景了。</p>
+<p>K3-CoM260核心板实际上引出两路显示，一路DP一路MIPI DSI，使用MIPI DSI转DP的芯片（例如SN65DSI86）理论上可行。<br>经过测试我发现K3-CoM260的显卡很弱、跑嘉立创EDA都很困难。如果我想用自己的电脑画PCB，最好用Jetson的核心板。<br>不过Jetson Orin Nano只引出一路显示，也就没法使用这个方法。</p>
+<p>突然我想到了显卡，显卡上一般有多个视频输出。<br>一般的显卡虽然便宜，但是太大了放不到我的笔记本中。我找到了SM768，这个可以通过PCIe产生HDMI，功能、大小很合适。<br>不过这些芯片的资料不公开。我使用RISCV主控，更不知道何时能有官方驱动了。</p>
+<p>我想到之前我用FPGA实现过HDMI输出，也读到过一篇文章 <a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/714400366">从零开始制作一个属于你自己的GPU</a>。<br>因此，我想用FPGA实现一个简易的显示适配器。如果可行，我还希望能支持显示输入&#x2F;输入。<br>同样的硬件，也可以用于尝试自己编写简易的图形加速器、<a target="_blank" rel="noopener" href="https://ysyx.oscc.cc/">RISCV软核</a>、PCIe设备等。</p>
+<h2 id="FPGA选型"><a href="#FPGA选型" class="headerlink" title="FPGA选型"></a>FPGA选型</h2><p>我希望使用M.2 M-Key 2280的尺寸，因此芯片最好不要超过21mm，同时BGA引脚间距也不能太小。考虑到扇出难度，采用6层板。<br>我本来想先画一个载板，使用1.6mm PCIe 金手指、XC7A15T便宜芯片用作练习（嘉立创1.6mm 6层沉金每月免费一次）。<br>我在Vivado中综合，发现实现XDMA（PCIe）和VDMA + AXIS to Video Out（HDMI输出）至少需要50T的资源。XDMA和VDMA + DP Subsystem更是需要100T的资源。<br>而且PCIe的高速通道在两面、M.2在同一面，间距也不一样。我为了省事就一步到位直接画M.2载板了。</p>
+<p>FPGA我选用了XC7A50T-2CSG325I，15x15mm 引脚间距0.8mm。引出了四组MGT，最大可以使用PCIe Gen2x4。<br>虽然参考<a target="_blank" rel="noopener" href="https://oshwhub.com/nbelllp/artix7_m2_card">四层M.2，PCIe协议FPGA加速卡</a> FGG484更便宜，而且我的笔记本M.2周围也有额外空间，不过我想在尺寸限制下完成。<br>因为Jetson核心板没有eMMC颗粒和TF卡座，一定要插一个M.2硬盘。我只能将载板插在另一个M.2 M-Key插槽上。<br>另一个插槽有PCIe x2，不过K3-CoM260核心板为了与Jetson底板兼容，这里只有PCIe x1。<br>因此，DDR3L选用了MT41K256M8。选用M16理论带宽能翻一倍，不过受限于走线难度，考虑到Gen2x1理论最大带宽500mb&#x2F;s，我还是选择了M8、800MT&#x2F;s下带宽800mb&#x2F;s。<br>（注意PCIe的带宽是全双工、读写总共1000mb&#x2F;s，而DDR是读写共享800mb&#x2F;s，HDMI 1080p60hz理论带宽373.25mb&#x2F;s，其实不太够）<br>因为1.8V的引脚还有很多，我添加了一片THGBMTG5D1LBAIL，未来实现一个RISCV软核时也许能用上。</p>
+<p>最开始我想让M.2金手指、DP各使用MGT x2，不过综合阶段发现GT_COMMON只有一个，DP Subsystem无法共享GT_COMMON，修改这个IP的难度太大了。<br>于是放弃，改成PCIe x4 + HDMI。之后换用有两个GT_COMMON的芯片，可以考虑PCIe + DP + HDMI，主板上为此预留了排线连接器。</p>
+<p>经过仿真需要1.8W功率，实测整板功率在2.2W左右（包含主板DCDC），XC7A50T开阔空间不加散热片能达到75℃，在可以接受的范围。<br>MIG 800MT&#x2F;s，AXI采用100MHz连续读取能达到400mb&#x2F;s、200MHz能达到780mb&#x2F;s。<br>目前采用XDMA写入DDR3L，同时VDMA从DDR3L读取并输出视频，实现1080p30Hz比较稳定。<br>如果考虑播放视频一直更新画面、1080p60Hz有些勉强（还没测完），之后可能得换回MT41K256M16。</p>
+<h2 id="吐槽"><a href="#吐槽" class="headerlink" title="吐槽"></a>吐槽</h2><p>测试主板时，DCDC反馈电阻用错了，VBUS需求+5V实际提供+3.3V，没想到很多USB设备（例如键盘接收器）也能正常使用，什么叫兼容性啊。<br>XC7A50T-2CSG325I貌似停产了，原价200左右的芯片、立创商城因为缺货卖到1k。某鱼上的商家抬价，给我报价800一片全新、600一片翻新片的，终于知道FGG484拆机件的含金量了。<br>我对自己植锡的手艺没有信心，而且我的工具不好担心底面连锡没法修，或者顶面芯片被吹掉下来。所以我需要双面贴片，使用0.8mm 6层非常规工艺，真的好贵不推荐复刻（<br><del>求低价XC7A50T-2CSG325I中，求低价双面SMT贴片中</del></p>
+<blockquote>
+<p>涉及TX&#x2F;RX交叉的高速通道又画错了，等我之后验证通过再更新。</p>
+</blockquote>
+
+      
+    </div>
+    <footer class="article-footer">
+      <a data-url="https://misane-k.github.io/2026/12/01/OWN_LAPTOP_P3/" data-id="cuidh5ff2A9tPra8_WzLUK7w4" data-title="设计一台自己的笔记本（第三部分）：显卡" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      
+      
+      
+    </footer>
+  </div>
+  
+    
+<nav id="article-nav">
+  
+  
+    <a href="/2026/10/24/OWN_LAPTOP_P2/" id="article-nav-older" class="article-nav-link-wrap">
+      <strong class="article-nav-caption">Older</strong>
+      <div class="article-nav-title">设计一台自己的笔记本（第二部分）：主板</div>
+    </a>
+  
+</nav>
+
+  
+</article>
+
+
+</section>
+        
+          <aside id="sidebar">
+  
+    
+
+  
+    
+
+  
+    
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Archives</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/12/">December 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/10/">October 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/08/">August 2026</a></li><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/05/">May 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Recent Posts</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/12/01/OWN_LAPTOP_P3/">设计一台自己的笔记本（第三部分）：显卡</a>
+          </li>
+        
+          <li>
+            <a href="/2026/10/24/OWN_LAPTOP_P2/">设计一台自己的笔记本（第二部分）：主板</a>
+          </li>
+        
+          <li>
+            <a href="/2026/08/31/OWN_LAPTOP_P1/">设计一台自己的笔记本（第一部分）：逆向</a>
+          </li>
+        
+          <li>
+            <a href="/2026/08/31/KNSB/">使用KNSB推进剂，放飞两枚飞梭模型火箭</a>
+          </li>
+        
+          <li>
+            <a href="/2026/05/16/NAC1080/">手机刷不开门禁？一怒之下我画了一张CPU卡</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 misane<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+    <a href="/link" class="mobile-nav-link">link</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+</body>
+</html>

@@ -2,18 +2,27 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
-    <loc>https://misane-k.github.io/2026/08/31/OWN_LAPTOP_P1/</loc>
+    <loc>https://misane-k.github.io/2026/10/24/OWN_LAPTOP_P2/</loc>
     
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-02</lastmod>
     
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
   
   <url>
-    <loc>https://misane-k.github.io/2026/10/24/OWN_LAPTOP_P2/</loc>
+    <loc>https://misane-k.github.io/2026/12/01/OWN_LAPTOP_P3/</loc>
     
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-02</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://misane-k.github.io/2026/08/31/OWN_LAPTOP_P1/</loc>
+    
+    <lastmod>2026-11-15</lastmod>
     
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -85,7 +94,7 @@
 
   <url>
     <loc>https://misane-k.github.io/</loc>
-    <lastmod>2026-11-15</lastmod>
+    <lastmod>2026-12-02</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
